@@ -1,0 +1,21 @@
+name = "yt-deeplink"
+main = "src/index.ts"
+compatibility_date = "2026-05-08"
+
+# Cloudflare Analytics Engine binding (free, no setup beyond this).
+# Query the dataset via the Analytics Engine SQL API.
+[[analytics_engine_datasets]]
+binding = "ANALYTICS"
+dataset = "yt_deeplink_clicks"
+
+# Public env vars (non-secret defaults). Set secrets via:
+#   wrangler secret put POSTHOG_API_KEY
+[vars]
+POSTHOG_HOST = "https://us.i.posthog.com"
+PATH_PREFIX = "/yt/"
+# YouTube channel URL to redirect to when /yt/ is visited with no slug.
+DEFAULT_CHANNEL_URL = "https://youtube.com/@adambadar"
+
+# After deploying, configure your custom route in the Cloudflare dashboard:
+#   Workers & Pages → yt-deeplink → Triggers → Add Custom Domain or Routes
+# Example: routes = [{ pattern = "adambadar.com/yt/*", zone_name = "adambadar.com" }]
