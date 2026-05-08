@@ -1,12 +1,18 @@
 name = "yt-deeplink"
 main = "src/index.ts"
 compatibility_date = "2026-05-08"
+workers_dev = false
 
-# Cloudflare Analytics Engine binding (free, no setup beyond this).
-# Query the dataset via the Analytics Engine SQL API.
-[[analytics_engine_datasets]]
-binding = "ANALYTICS"
-dataset = "yt_deeplink_clicks"
+routes = [
+  { pattern = "adambadar.com/yt/*", zone_name = "adambadar.com" },
+]
+
+# Cloudflare Analytics Engine binding (free, but requires a one-click
+# enablement at https://dash.cloudflare.com/?to=/:account/workers/analytics-engine
+# Uncomment after enabling. PostHog (below) works without this.
+# [[analytics_engine_datasets]]
+# binding = "ANALYTICS"
+# dataset = "yt_deeplink_clicks"
 
 # Public env vars (non-secret defaults). Set secrets via:
 #   wrangler secret put POSTHOG_API_KEY
