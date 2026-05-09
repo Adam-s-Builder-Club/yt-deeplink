@@ -1,7 +1,7 @@
 import slugMap from "../slugs.json";
 import { detectPlatform } from "./detect";
 import { writeToCloudflareAnalytics, sendToPostHog, ClickEvent } from "./analytics";
-import { renderInAppBrowserPage, renderNativeRedirectPage } from "./template";
+import { renderInAppBrowserPage, renderInAppBrowserPageV2, renderNativeRedirectPage } from "./template";
 
 interface Env {
   ANALYTICS?: AnalyticsEngineDataset;
@@ -104,7 +104,31 @@ export default {
       "X-Robots-Tag": "noindex",
     };
 
+    // V2 IAB template gate: ?v=2 selects the new template that uses
+    // x-safari-https:// for iOS and intent:// with browser_fallback_url for
+    // Android. Test path until close-friends validation, then promote to default.
+    const useV2 = url.searchParams.get("v") === "2";
+
     if (platform.inAppBrowser) {
+      if (useV2) {
+        const canonicalWebUrl = `https://www.youtube.com/watch?v=${videoId}`;
+        const intentUrlWithFallback = `intent://watch?v=${videoId}#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=${encodeURIComponent(canonicalWebUrl)};end`;
+        const primaryEscapeUrl =
+          platform.os === "android"
+            ? intentUrlWithFallback
+            : `x-safari-https://www.youtube.com/watch?v=${videoId}`;
+
+        return new Response(
+          renderInAppBrowserPageV2({
+            videoId,
+            webUrl: canonicalWebUrl,
+            primaryEscapeUrl,
+            browser: platform.inAppBrowser,
+          }),
+          { status: 200, headers },
+        );
+      }
+
       return new Response(
         renderInAppBrowserPage({
           videoId,
